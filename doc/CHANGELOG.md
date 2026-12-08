@@ -8,6 +8,8 @@
 - 新增 AUBO A3 七轴单臂支持：内置取自 ARCS `5.0.0-alpha.31` 的 `aubo_A3`、`aubo_A3_L`、`aubo_A3_R` URDF/SRDF 与视觉/碰撞网格、A3 关节限位配置（`joint_limits_a3.yaml`），以及硬件接口、控制器与 MoveIt 的七轴反馈与运动控制。
 - 支持多机器人 RTDE 通道与只读启动模式：硬件接口按 ARCS RPC 返回顺序映射 RTDE `R1` / `R2` 前缀；`aubo_A3_R` 默认选择 `rob2`（支持 `robot_name` 显式覆盖），新增 `read_only:=true` 仅发布实机状态。
 - 新增 A3 左右臂侧装 RViz 视角模块（`rviz_view.py`、`aubo_A3_left.rviz`、`aubo_A3_right.rviz`）与左臂预设命名姿态，支持 `rviz_mount_view:=auto|native` 切换、SSH/本机桌面 DISPLAY 自动回退及 `remote_moveit_rviz.launch.py` A3 远程可视化。
+- `aubo_A3_R.srdf` 新增与左臂同名的 `zero`、`salute`、`handshake`。右臂姿态按臂基座 XZ 平面镜像：`joint_link1/3/5/7` 取反，`joint_link2/4/6` 保持不变。
+- A3 在 `controller_profile:=auto` 且未指定频率时默认 175 Hz。未同时指定伺服模式和周期时，配套使用实测的 `servo_mode:=5` 与 `servo_period:=auto`，避免模式 1 在 200 Hz 下把连续轨迹拉慢后触发目标容差失败。
 - 新增 A3 TCP 线速度三层保护：MoveIt 规划请求适配器（`limit_a3_tcp_speed`，按 1.8 m/s 上界重定时）、轨迹控制器逐段校验（1.9 m/s 拒绝超限轨迹）以及硬件接口逐点指令与 RTDE 反馈保护（1.9 m/s 触发停发、退伺服并锁存故障），支持 `tcp_speed_limit_enabled` 与 `tcp_tool_offset_max_m`（默认 0.10 m）配置与启动强制校验。
 - 新增 A3 预设姿态循环测试工具（`a3_preset_cycle` C++ 节点与 `run_a3_preset_cycle.py` 脚本），并扩展硬件恢复/TCP 保护单元测试及 `aubo_A3_L`、`aubo_A3_R` mock 运动回归测试配置。
 

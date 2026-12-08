@@ -106,11 +106,20 @@ def launch_setup(context, *args, **kwargs):
                 tcp_speed_limit_enabled=tcp_speed_limit_enabled,
                 tcp_tool_offset_max_m=tcp_tool_offset_max_m)
 
-    rate = resolve_update_rate(aubo_type,
-        LaunchConfiguration("controller_profile").perform(context),
-        LaunchConfiguration("update_rate").perform(context),
+    profile = LaunchConfiguration("controller_profile").perform(context)
+    rate_override = LaunchConfiguration("update_rate").perform(context)
+    servo_mode_text = servo_mode.perform(context)
+    servo_period_text = LaunchConfiguration("servo_period").perform(context)
+    # Unspecified A3 launch uses the measured optimum. An explicit rate, mode,
+    # or period keeps the value the caller passed.
+    if (is_a3 and profile == "auto" and rate_override == ""
+            and servo_mode_text == "1" and servo_period_text == "0.01"):
+        servo_mode_text = "5"
+        servo_period_text = "auto"
+    rate = resolve_update_rate(
+        aubo_type, profile, rate_override,
         config["controller_manager"]["ros__parameters"]["update_rate"])
-    servo_period = resolve_servo_period(LaunchConfiguration("servo_period").perform(context), rate)
+    servo_period = resolve_servo_period(servo_period_text, rate)
     config["controller_manager"]["ros__parameters"]["update_rate"] = rate
     # Rewrite the exact node-specific key; wildcard overrides lose to this YAML.
     with tempfile.NamedTemporaryFile(mode="w", prefix="aubo_controllers_", suffix=".yaml", delete=False) as stream:
@@ -153,7 +162,7 @@ def launch_setup(context, *args, **kwargs):
     # leaves fake hardware commented out. Own this configuration in the driver.
     robot_description_xml = configure_hardware(
         model_xml, not is_real, robot_ip.perform(context), 1.0 / rate, servo_period,
-        servo_mode.perform(context), fake_sensor_commands.perform(context), robot_name, read_only,
+        servo_mode_text, fake_sensor_commands.perform(context), robot_name, read_only,
         expected_model=aubo_type if is_a3 and aubo_type != "aubo_A3" else "",
         tcp_speed_limit_enabled=tcp_speed_limit_enabled, tcp_tool_offset_max_m=tcp_tool_offset_max_m)
     robot_description = {"robot_description": ParameterValue(
@@ -333,7 +342,7 @@ def generate_launch_description():
         DeclareLaunchArgument("servo_period", default_value="0.01",
             description="servoJoint t in seconds, or auto=1/update_rate; default .01 preserves existing profiles."),
         DeclareLaunchArgument("controller_profile", default_value="auto",
-            description="auto/custom: YAML for all models; es:100Hz; legacy:200Hz.")]
+            description="auto: YAML, except A3 uses the measured 175 Hz; custom: YAML; es:100Hz; legacy:200Hz.")]
 
 
 

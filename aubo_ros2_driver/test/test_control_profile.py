@@ -10,6 +10,12 @@ class Profiles(unittest.TestCase):
             self.assertEqual(resolve_update_rate(model,'auto','',200),200)
     def test_auto_preserves_non_es_yaml(self):
         self.assertEqual(resolve_update_rate('aubo_i5','auto','',125),125)
+    def test_a3_auto_uses_measured_rate(self):
+        for model in ('aubo_A3','aubo_A3_L','aubo_A3_R'):
+            self.assertEqual(resolve_update_rate(model,'auto','',200),175)
+        self.assertEqual(resolve_update_rate('aubo_A3_R','auto','100',200),100)
+        self.assertEqual(resolve_update_rate('aubo_A3_L','legacy','',100),200)
+        self.assertEqual(resolve_update_rate('aubo_A3','custom','',200),200)
     def test_explicit_controller_family_overrides_arm_model(self):
         self.assertEqual(resolve_update_rate('aubo_ES3','legacy','',100),200)
         self.assertEqual(resolve_update_rate('aubo_i5','es','',200),100)

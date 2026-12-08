@@ -12,6 +12,36 @@
     <group name="manipulator">
         <chain base_link="base_link" tip_link="flange" />
     </group>
+    <!-- Mirrored from aubo_A3_L.srdf across the arm XZ plane.
+         joint_link1/3/5/7 are negated; joint_link2/4/6 are unchanged.
+         This mirrors the flange position. Tool X/Y remain rolled 180 deg about flange Z. -->
+    <group_state name="zero" group="manipulator">
+        <joint name="joint_link1" value="0" />
+        <joint name="joint_link2" value="0" />
+        <joint name="joint_link3" value="0" />
+        <joint name="joint_link4" value="0" />
+        <joint name="joint_link5" value="0" />
+        <joint name="joint_link6" value="0" />
+        <joint name="joint_link7" value="0" />
+    </group_state>
+    <group_state name="salute" group="manipulator">
+        <joint name="joint_link1" value="2.48" />
+        <joint name="joint_link2" value="-0.75" />
+        <joint name="joint_link3" value="0.40" />
+        <joint name="joint_link4" value="1.39" />
+        <joint name="joint_link5" value="0" />
+        <joint name="joint_link6" value="-0.04" />
+        <joint name="joint_link7" value="0.20" />
+    </group_state>
+    <group_state name="handshake" group="manipulator">
+        <joint name="joint_link1" value="0.13" />
+        <joint name="joint_link2" value="-0.27" />
+        <joint name="joint_link3" value="1.30" />
+        <joint name="joint_link4" value="1.96" />
+        <joint name="joint_link5" value="-0.01" />
+        <joint name="joint_link6" value="-0.55" />
+        <joint name="joint_link7" value="0.24" />
+    </group_state>
     <!--DISABLE COLLISIONS: By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
     <disable_collisions link1="base_link" link2="link1" reason="Adjacent" />
     <disable_collisions link1="link1" link2="link2" reason="Adjacent" />

@@ -1,4 +1,14 @@
-"""Select control frequency only from explicit profile, override or YAML."""
+"""Select control frequency from an explicit profile, override, or YAML.
+
+A3 ``auto`` with no ``update_rate`` uses the 2026-12-03 A3_L continuous
+trajectory measurement: 175 Hz, which was valid together with servo mode 5
+and ``servo_period:=auto``.
+"""
+
+A3_MODELS = ("aubo_A3", "aubo_A3_L", "aubo_A3_R")
+A3_MEASURED_UPDATE_RATE_HZ = 175
+
+
 def resolve_update_rate(robot_type, profile, override, configured_rate):
     if profile not in ('auto', 'es', 'legacy', 'custom'):
         raise ValueError('controller_profile must be auto, es, legacy or custom')
@@ -8,6 +18,8 @@ def resolve_update_rate(robot_type, profile, override, configured_rate):
         rate = 100
     elif profile == 'legacy':
         rate = 200
+    elif profile == 'auto' and robot_type in A3_MODELS:
+        rate = A3_MEASURED_UPDATE_RATE_HZ
     else:
         rate = int(configured_rate)
     if not 25 <= rate <= 500:

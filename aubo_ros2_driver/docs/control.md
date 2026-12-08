@@ -2,11 +2,11 @@
 
 ## 控制频率与伺服周期
 
-这些参数适用于全系列。`auto` 不按型号名切换频率。
+这些参数适用于全系列。`auto` 只对 A3 改用实测频率，其它型号沿用控制器 YAML。
 
 | 参数 | 默认值 | 行为 |
 | --- | --- | --- |
-| `controller_profile` | `auto` | 所有型号沿用控制器 YAML；`es` 显式选 100 Hz，`legacy` 选 200 Hz，`custom` 沿用 YAML |
+| `controller_profile` | `auto` | 非 A3 沿用控制器 YAML；A3 在未指定 `update_rate` 时用 175 Hz。`es` 为 100 Hz，`legacy` 为 200 Hz，`custom` 沿用 YAML |
 | `update_rate` | 空 | 显式指定时覆盖 profile，支持 25～500 Hz；这是控制器管理器的目标频率，不是硬实时保证 |
 | `servo_period` | `0.01` | SDK `servoJoint` 的执行时间 `t`，单位秒；显式设置 `auto` 时按 `1/update_rate` 计算 |
 | `servo_mode` | `1` | 进入的伺服模式；允许传入 SDK 定义的 1～7，柜端实际支持情况需另确认；0 仅供内部退出使用 |
@@ -42,7 +42,7 @@ ros2 param get /controller_manager update_rate
 
 驱动在运动控制器下发 `position` 关节目标时进入 SDK 伺服运动模式，用于持续执行 `servoJoint` 控制；运动控制器停止后会退出伺服模式。本驱动使用 `MotionControl.setServoModeSelect()` / `getServoModeSelect()` 进入和确认伺服模式，不再使用旧的 `setServoMode(true/false)` 接口。
 
-`aubo_control.launch.py` 将 `servo_mode` 写入硬件参数，默认值为 `1`。模式 1 和 5 的实机记录见上文。
+`aubo_control.launch.py` 将 `servo_mode` 写入硬件参数。未改任何伺服参数时，非 A3 为模式 `1`、`servo_period:=0.01`；A3 使用 2026-12-03 左臂连续轨迹实测组合：175 Hz、模式 `5`、`servo_period:=auto`。单独传入 `servo_mode`、`servo_period` 或 `update_rate` 时保留传入值。模式 1 的连续轨迹实测频率是 100 Hz，不要和默认的 175 Hz 混用。
 
 `common_interface` 中定义的取值如下：
 
